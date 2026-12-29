@@ -1,0 +1,333 @@
+[
+  {
+    "id": "INC-001",
+    "src": "192.168.56.105",
+    "first_seen": "2026-12-01T09:00:00Z",
+    "last_seen": "2026-12-01T09:01:22Z",
+    "duration_s": 82,
+    "alert_count": 10,
+    "targets": [
+      "192.168.56.10"
+    ],
+    "stages": [
+      "Reconnaissance",
+      "Credential access",
+      "Exploit attempt"
+    ],
+    "techniques": [
+      "T1046",
+      "T1110",
+      "T1190"
+    ],
+    "score": 100,
+    "score_parts": [
+      [
+        "Reconnaissance",
+        10
+      ],
+      [
+        "Credential access",
+        30
+      ],
+      [
+        "Exploit attempt",
+        50
+      ],
+      [
+        "Probing came before a later stage",
+        10
+      ]
+    ],
+    "severity": "critical",
+    "assessment": "Exploit strings were sent to the server. The alerts do not show whether any worked.",
+    "next_steps": [
+      "Compare the ports probed with the ports the server really exposes.",
+      "Search the SSH, FTP and web login logs for a successful login from this address during or after the burst.",
+      "Check the web server's status codes and response sizes for these requests, and look for new processes or outbound connections from the server."
+    ],
+    "timeline": [
+      {
+        "rule": "122:1",
+        "msg": "RECON TCP port scan",
+        "stage": "Reconnaissance",
+        "technique": "T1046",
+        "target": "192.168.56.10",
+        "port": 465,
+        "count": 1,
+        "first": 1796115600,
+        "last": 1796115600
+      },
+      {
+        "rule": "1:1000002",
+        "msg": "RECON NULL probe",
+        "stage": "Reconnaissance",
+        "technique": "T1046",
+        "target": "192.168.56.10",
+        "port": 81,
+        "count": 1,
+        "first": 1796115607,
+        "last": 1796115607
+      },
+      {
+        "rule": "1:1000003",
+        "msg": "RECON XMAS probe",
+        "stage": "Reconnaissance",
+        "technique": "T1046",
+        "target": "192.168.56.10",
+        "port": 81,
+        "count": 1,
+        "first": 1796115609,
+        "last": 1796115609
+      },
+      {
+        "rule": "1:1000010",
+        "msg": "CREDENTIAL SSH connection burst",
+        "stage": "Credential access",
+        "technique": "T1110",
+        "target": "192.168.56.10",
+        "port": 22,
+        "count": 1,
+        "first": 1796115623,
+        "last": 1796115623
+      },
+      {
+        "rule": "1:1000011",
+        "msg": "CREDENTIAL FTP login failures",
+        "stage": "Credential access",
+        "technique": "T1110",
+        "target": "192.168.56.10",
+        "port": 21,
+        "count": 1,
+        "first": 1796115639,
+        "last": 1796115639
+      },
+      {
+        "rule": "1:1000012",
+        "msg": "CREDENTIAL web login failures",
+        "stage": "Credential access",
+        "technique": "T1110",
+        "target": "192.168.56.10",
+        "port": 80,
+        "count": 1,
+        "first": 1796115653,
+        "last": 1796115653
+      },
+      {
+        "rule": "119:18",
+        "msg": "EXPLOIT path climbs above web root",
+        "stage": "Exploit attempt",
+        "technique": "T1190",
+        "target": "192.168.56.10",
+        "port": 80,
+        "count": 1,
+        "first": 1796115667,
+        "last": 1796115667
+      },
+      {
+        "rule": "1:1000021",
+        "msg": "EXPLOIT Log4Shell lookup in header",
+        "stage": "Exploit attempt",
+        "technique": "T1190",
+        "target": "192.168.56.10",
+        "port": 80,
+        "count": 1,
+        "first": 1796115672,
+        "last": 1796115672
+      },
+      {
+        "rule": "1:1000022",
+        "msg": "EXPLOIT Shellshock string in header",
+        "stage": "Exploit attempt",
+        "technique": "T1190",
+        "target": "192.168.56.10",
+        "port": 80,
+        "count": 1,
+        "first": 1796115677,
+        "last": 1796115677
+      },
+      {
+        "rule": "1:1000023",
+        "msg": "EXPLOIT shell path in URI",
+        "stage": "Exploit attempt",
+        "technique": "T1190",
+        "target": "192.168.56.10",
+        "port": 80,
+        "count": 1,
+        "first": 1796115682,
+        "last": 1796115682
+      }
+    ]
+  },
+  {
+    "id": "INC-002",
+    "src": "192.168.56.106",
+    "first_seen": "2026-12-01T11:00:42Z",
+    "last_seen": "2026-12-01T11:15:50Z",
+    "duration_s": 908,
+    "alert_count": 9,
+    "targets": [
+      "192.168.56.10"
+    ],
+    "stages": [
+      "Reconnaissance",
+      "Exploit attempt"
+    ],
+    "techniques": [
+      "T1046",
+      "T1190"
+    ],
+    "score": 70,
+    "score_parts": [
+      [
+        "Reconnaissance",
+        10
+      ],
+      [
+        "Exploit attempt",
+        50
+      ],
+      [
+        "Probing came before a later stage",
+        10
+      ]
+    ],
+    "severity": "high",
+    "assessment": "Exploit strings were sent to the server. The alerts do not show whether any worked.",
+    "next_steps": [
+      "Compare the ports probed with the ports the server really exposes.",
+      "Check the web server's status codes and response sizes for these requests, and look for new processes or outbound connections from the server."
+    ],
+    "timeline": [
+      {
+        "rule": "122:1",
+        "msg": "RECON TCP port scan",
+        "stage": "Reconnaissance",
+        "technique": "T1046",
+        "target": "192.168.56.10",
+        "port": 1014,
+        "count": 1,
+        "first": 1796122842,
+        "last": 1796122842
+      },
+      {
+        "rule": "1:1000021",
+        "msg": "EXPLOIT Log4Shell lookup in header",
+        "stage": "Exploit attempt",
+        "technique": "T1190",
+        "target": "192.168.56.10",
+        "port": 80,
+        "count": 1,
+        "first": 1796123120,
+        "last": 1796123120
+      },
+      {
+        "rule": "119:18",
+        "msg": "EXPLOIT path climbs above web root",
+        "stage": "Exploit attempt",
+        "technique": "T1190",
+        "target": "192.168.56.10",
+        "port": 80,
+        "count": 2,
+        "first": 1796123260,
+        "last": 1796123610
+      },
+      {
+        "rule": "1:1000024",
+        "msg": "EXPLOIT Log4Shell lookup in URI",
+        "stage": "Exploit attempt",
+        "technique": "T1190",
+        "target": "192.168.56.10",
+        "port": 80,
+        "count": 1,
+        "first": 1796123330,
+        "last": 1796123330
+      },
+      {
+        "rule": "1:1000025",
+        "msg": "EXPLOIT Log4Shell lookup in cookie",
+        "stage": "Exploit attempt",
+        "technique": "T1190",
+        "target": "192.168.56.10",
+        "port": 80,
+        "count": 1,
+        "first": 1796123400,
+        "last": 1796123400
+      },
+      {
+        "rule": "1:1000026",
+        "msg": "EXPLOIT Shellshock string in cookie",
+        "stage": "Exploit attempt",
+        "technique": "T1190",
+        "target": "192.168.56.10",
+        "port": 80,
+        "count": 1,
+        "first": 1796123470,
+        "last": 1796123470
+      },
+      {
+        "rule": "1:1000020",
+        "msg": "EXPLOIT traversal in parameter",
+        "stage": "Exploit attempt",
+        "technique": "T1190",
+        "target": "192.168.56.10",
+        "port": 80,
+        "count": 1,
+        "first": 1796123540,
+        "last": 1796123540
+      },
+      {
+        "rule": "1:1000023",
+        "msg": "EXPLOIT shell path in URI",
+        "stage": "Exploit attempt",
+        "technique": "T1190",
+        "target": "192.168.56.10",
+        "port": 8000,
+        "count": 1,
+        "first": 1796123750,
+        "last": 1796123750
+      }
+    ]
+  },
+  {
+    "id": "INC-003",
+    "src": "192.168.56.107",
+    "first_seen": "2026-12-01T11:18:49Z",
+    "last_seen": "2026-12-01T11:18:49Z",
+    "duration_s": 0,
+    "alert_count": 1,
+    "targets": [
+      "192.168.56.10"
+    ],
+    "stages": [
+      "Reconnaissance"
+    ],
+    "techniques": [
+      "T1046"
+    ],
+    "score": 10,
+    "score_parts": [
+      [
+        "Reconnaissance",
+        10
+      ]
+    ],
+    "severity": "low",
+    "assessment": "Probing only. Common on any exposed network.",
+    "next_steps": [
+      "Compare the ports probed with the ports the server really exposes."
+    ],
+    "timeline": [
+      {
+        "rule": "122:1",
+        "msg": "RECON TCP port scan",
+        "stage": "Reconnaissance",
+        "technique": "T1046",
+        "target": "192.168.56.10",
+        "port": 1014,
+        "count": 1,
+        "first": 1796123929,
+        "last": 1796123929
+      }
+    ]
+  }
+]

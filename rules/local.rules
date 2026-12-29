@@ -1,0 +1,50 @@
+# Tuned Snort 3 rules. docs/TUNING.md explains each change from baseline.rules.
+# Rate limits and the port scan detector are set in snort/tuned.lua.
+
+# --- Reconnaissance (T1046) ---
+
+# Snort's own port scan detector. It counts different ports per source, so a browser
+# opening many connections to one port stays quiet. My first rule counted SYNs and did not.
+alert ( msg:"RECON TCP port scan"; metadata:mitre T1046; classtype:attempted-recon; gid:122; sid:1; rev:2; )
+
+# No normal TCP stack sends these flag combinations, so one packet is enough.
+alert tcp $EXTERNAL_NET any -> $HOME_NET any ( msg:"RECON NULL probe"; flags:0; metadata:mitre T1046; classtype:attempted-recon; sid:1000002; rev:2; )
+alert tcp $EXTERNAL_NET any -> $HOME_NET any ( msg:"RECON XMAS probe"; flags:FPU; metadata:mitre T1046; classtype:attempted-recon; sid:1000003; rev:2; )
+
+# --- Credential access (T1110) ---
+
+# SSH is encrypted: this counts connections, not failed logins. Confirm in auth.log.
+# The automation host is excluded because it opens many sessions by design. That is a
+# blind spot: SSH guessing from that host, if it is taken over, raises no alert here.
+# The exclusion is in the rule because a Snort "suppress" on the same SID as an
+# event_filter let the alert through in 9 of 24 identical runs (Snort 3.13.3).
+alert tcp !$AUTOMATION_HOST any -> $HOME_NET 22 ( msg:"CREDENTIAL SSH connection burst"; flow:to_server,established; content:"SSH-",depth 4; detection_filter:track by_src, count 5, seconds 30; metadata:mitre T1110; classtype:attempted-admin; sid:1000010; rev:3; )
+
+# FTP is clear text, so this one does count real failures (reply code 530).
+alert tcp $HOME_NET 21 -> $EXTERNAL_NET any ( msg:"CREDENTIAL FTP login failures"; flow:to_client,established; content:"530 ",depth 4; detection_filter:track by_dst, count 5, seconds 30; metadata:mitre T1110; classtype:attempted-admin; sid:1000011; rev:2; )
+
+# Counts 401 replies from /login. Counting requests also flagged an office of users
+# logging in normally behind one address. Sites that answer 200 on failure are not covered.
+alert http $HOME_NET any -> $EXTERNAL_NET any ( msg:"CREDENTIAL web login failures"; flow:to_client,established; http_stat_code; content:"401"; http_uri:path; pcre:"/\/login\/?$/i"; detection_filter:track by_dst, count 8, seconds 20; metadata:mitre T1110; classtype:attempted-admin; sid:1000012; rev:3; )
+
+# --- Exploit attempts (T1190) ---
+
+# Snort's HTTP inspector raises this when a path climbs above the site root. It decodes
+# double encoding first, and ignores ../ that stays inside the site.
+alert ( msg:"EXPLOIT path climbs above web root"; metadata:mitre T1190; classtype:web-application-attack; gid:119; sid:18; rev:2; )
+
+# The check above covers the path only. This one covers parameters, as in ?file=../../etc/passwd
+alert http $EXTERNAL_NET any -> $HOME_NET any ( msg:"EXPLOIT traversal in parameter"; flow:to_server,established; http_uri:query; content:".."; pcre:"/(?:\.\.[\/\\]+(?:\.[\/\\]+)*){2}/"; metadata:mitre T1190; classtype:web-application-attack; sid:1000020; rev:3; )
+
+# Log4Shell, one rule per place it can hide. Each matches ${jndi: and a lookup inside a
+# lookup, such as ${${lower:j}ndi:, which hides the word. Bodies are left out on purpose:
+# matching them flagged a wiki page that quoted the string.
+alert http $EXTERNAL_NET any -> $HOME_NET any ( msg:"EXPLOIT Log4Shell lookup in header"; flow:to_server,established; http_header; content:"${"; pcre:"/\$\{(?:jndi:|[^}]{0,40}\$\{)/i"; metadata:mitre T1190; reference:cve,2021-44228; classtype:attempted-admin; sid:1000021; rev:3; )
+alert http $EXTERNAL_NET any -> $HOME_NET any ( msg:"EXPLOIT Log4Shell lookup in URI"; flow:to_server,established; http_uri; content:"${"; pcre:"/\$\{(?:jndi:|[^}]{0,40}\$\{)/i"; metadata:mitre T1190; reference:cve,2021-44228; classtype:attempted-admin; sid:1000024; rev:2; )
+alert http $EXTERNAL_NET any -> $HOME_NET any ( msg:"EXPLOIT Log4Shell lookup in cookie"; flow:to_server,established; http_cookie; content:"${"; pcre:"/\$\{(?:jndi:|[^}]{0,40}\$\{)/i"; metadata:mitre T1190; reference:cve,2021-44228; classtype:attempted-admin; sid:1000025; rev:1; )
+
+alert http $EXTERNAL_NET any -> $HOME_NET any ( msg:"EXPLOIT Shellshock string in header"; flow:to_server,established; http_header; content:"() {"; metadata:mitre T1190; reference:cve,2014-6271; classtype:attempted-admin; sid:1000022; rev:2; )
+alert http $EXTERNAL_NET any -> $HOME_NET any ( msg:"EXPLOIT Shellshock string in cookie"; flow:to_server,established; http_cookie; content:"() {"; metadata:mitre T1190; reference:cve,2014-6271; classtype:attempted-admin; sid:1000026; rev:1; )
+
+# http_uri is already URL-decoded, so %2Fbin%2Fbash matches too. Linux paths are case-sensitive.
+alert http $EXTERNAL_NET any -> $HOME_NET any ( msg:"EXPLOIT shell path in URI"; flow:to_server,established; http_uri; content:"/bin/"; pcre:"/\/bin\/(?:ba|da|z|k|c)?sh\b/"; metadata:mitre T1190; classtype:web-application-attack; sid:1000023; rev:3; )

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snort 3 detection lab</title>
+<style>
+:root { color-scheme: light dark;
+  --bg:#f6f7f8; --panel:#fff; --text:#1b2126; --muted:#59646e; --line:#d5dade; --accent:#0b6385;
+  --good:#1c6b41; --bad:#a82c22; --warn:#805300; --pick:#e6f0f4; }
+@media (prefers-color-scheme: dark) { :root {
+  --bg:#13181c; --panel:#1b2227; --text:#e3e8eb; --muted:#9ba8b1; --line:#343e46; --accent:#6bbbd9;
+  --good:#75c698; --bad:#f08d82; --warn:#dfb154; --pick:#22333c; } }
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui,sans-serif }
+main { max-width:1120px; margin:0 auto; padding:28px 20px 60px }
+h1 { font-size:25px; margin:0 0 4px } h2 { font-size:18px; margin:38px 0 4px } h3 { font-size:15px; margin:0 0 6px }
+p { margin:0 0 12px; max-width:75ch } .muted { color:var(--muted) }
+code,.mono { font-family:ui-monospace,Menlo,monospace; font-size:13px }
+button,input,select { font:inherit; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:7px 10px }
+button { cursor:pointer; text-align:left } :focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+button[aria-pressed=true] { border-color:var(--accent); background:var(--pick) }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:16px }
+.steps { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:20px 0 8px }
+.steps b,.steps span { display:block } .steps span { color:var(--muted); font-size:13px }
+.picker { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 }
+.lane { display:grid; grid-template-columns:140px 1fr; align-items:center; border-top:1px solid var(--line) }
+.track { position:relative; height:46px; margin:0 14px }
+.track::before { content:""; position:absolute; left:0; right:0; top:50%; border-top:1px dashed var(--line) }
+.dot { position:absolute; top:50%; width:18px; height:18px; padding:0; margin:-9px 0 0 -9px; border-radius:50%; background:var(--accent); border:2px solid var(--panel) }
+.dot[aria-pressed=true] { background:var(--text) }
+.axis { display:flex; justify-content:space-between; margin-left:140px; padding:4px 14px; color:var(--muted); font-size:13px }
+.split { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:16px; padding-top:16px; border-top:1px solid var(--line) }
+#picked { min-height:3em; margin:12px 0 0 }
+ul,ol { margin:0; padding-left:20px } li { margin-bottom:6px }
+.scroll { overflow-x:auto } table { border-collapse:collapse; width:100%; background:var(--panel) }
+th,td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top } th { font-size:13px; color:var(--muted) }
+.good { color:var(--good) } .bad { color:var(--bad) } .warn { color:var(--warn) } .good,.bad,.warn { font-weight:600 }
+.filters { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 } .filters input { flex:1 1 220px }
+@media (max-width:700px) { .steps,.split { grid-template-columns:1fr } .lane { grid-template-columns:92px 1fr; font-size:13px } .axis { margin-left:92px } .dot { width:12px; height:12px; margin:-6px 0 0 -6px; border-width:1px } }
+</style>
+</head>
+<body>
+<main>
+<h1>Snort 3 detection lab</h1>
+<p class="muted">The traffic is synthetic. The alerts are real output from Snort <span id="version"></span> reading that traffic.</p>
+
+<div class="steps" id="steps"></div>
+<p id="explain" class="panel" aria-live="polite"></p>
+
+<h2>Incidents</h2>
+<p class="muted">Each dot is one Snort alert. Select a dot to see the rule that fired.</p>
+<div class="picker" id="picker"></div>
+<div class="panel">
+  <div id="lanes"></div>
+  <div class="axis mono"><span id="t0"></span><span id="t1"></span></div>
+  <p id="picked" aria-live="polite"></p>
+  <div class="split">
+    <div><h3 id="scoreTitle"></h3><ul id="parts"></ul><p class="muted" style="margin-top:8px">The score sorts the queue. It is not a probability.</p></div>
+    <div><h3>What an analyst checks next</h3><p id="assess"></p><ol id="next"></ol></div>
+  </div>
+</div>
+
+<h2>Before and after tuning</h2>
+<p id="tuneText"></p>
+<div class="scroll"><table><thead><tr><th>Scenario</th><th>Traffic</th><th>First rules</th><th>Tuned rules</th></tr></thead><tbody id="tune"></tbody></table></div>
+
+<h2>What it still misses</h2>
+<ul id="misses"></ul>
+
+<h2>Alerts</h2>
+<div class="filters"><input id="q" type="search" placeholder="Filter by address, rule or message" aria-label="Filter alerts">
+<select id="cap" aria-label="Capture"><option value="">All captures</option></select></div>
+<p class="muted" id="count" aria-live="polite"></p>
+<div class="scroll"><table><thead><tr><th>Time (UTC)</th><th>Capture</th><th>Rule</th><th>Message</th><th>From</th><th>To</th></tr></thead><tbody id="alerts"></tbody></table></div>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+// Alert text can contain attacker-controlled strings, so everything is added with textContent, never innerHTML.
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+const clock = s => new Date(s * 1000).toISOString().slice(11, 19);
+const press = (box, b) => { box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+
+$('version').textContent = D.version;
+D.steps.forEach((s, i) => {
+  const b = el('button'); b.append(el('b', (i + 1) + '. ' + s.title), el('span', s.fact));
+  b.onclick = () => { press($('steps'), b); $('explain').textContent = s.text; };
+  $('steps').append(b); if (!i) b.click();
+});
+
+const LANES = ['Reconnaissance', 'Credential access', 'Exploit attempt', 'Unmapped'];
+function showIncident(inc) {
+  const rows = inc.timeline, start = Math.min(...rows.map(r => r.first)), end = Math.max(...rows.map(r => r.last));
+  const box = $('lanes'); box.replaceChildren();
+  LANES.filter(l => l !== 'Unmapped' || inc.stages.includes(l)).forEach(name => {
+    const lane = el('div', undefined, 'lane'), track = el('div', undefined, 'track');
+    rows.filter(r => r.stage === name).forEach(r => {
+      const d = el('button', undefined, 'dot');
+      d.style.left = (end > start ? (r.first - start) / (end - start) * 100 : 50) + '%';
+      const label = clock(r.first) + '  ' + r.msg + ', rule ' + r.rule + ', ' + r.target + (r.port ? ' port ' + r.port : '') + (r.technique ? ', ATT&CK ' + r.technique : '') + ', ' + plural(r.count, 'alert');
+      d.title = label; d.setAttribute('aria-label', label);
+      d.onclick = () => { press(box, d); $('picked').textContent = label; };
+      track.append(d);
+    });
+    lane.append(el('div', name), track); box.append(lane);
+  });
+  $('t0').textContent = clock(start); $('t1').textContent = clock(end);
+  $('picked').textContent = inc.src + ': ' + plural(inc.alert_count, 'alert') + ' over ' + plural(inc.duration_s, 'second') + '.';
+  $('scoreTitle').textContent = 'Score ' + inc.score + ', ' + inc.severity;
+  $('parts').replaceChildren(...inc.score_parts.map(p => el('li', p[1] + ' for: ' + p[0].toLowerCase())));
+  $('assess').textContent = inc.assessment;
+  $('next').replaceChildren(...inc.next_steps.map(s => el('li', s)));
+}
+D.incidents.forEach((inc, i) => {
+  const b = el('button', inc.id + '  ' + inc.src + '  (' + inc.severity + ')');
+  b.onclick = () => { press($('picker'), b); showIncident(inc); };
+  $('picker').append(b); if (!i) b.click();
+});
+
+const B = D.baseline, T = D.tuned, b = B.summary, t = T.summary;
+$('tuneText').textContent = 'The first rules caught ' + b.detected + ' of ' + b.malicious_total + ' attack scenarios and raised false alarms on ' + b.false_positives + ' of ' + b.benign_total + ' normal ones, with ' + b.alerts + ' alerts. The tuned rules catch ' + t.detected + ' of ' + t.malicious_total + ', with false alarms on ' + t.false_positives + ' of ' + t.benign_total + ' and ' + t.alerts + ' alerts. The first rules were ported from Snort 2, and two of their misses may come from that port. The same person wrote the traffic and the rules, so these numbers do not predict results on a real network.';
+const WORDS = { detected:['Caught','good'], missed:['Missed','bad'], clean:['No alert (correct)','good'], false_positive:['False alarm','warn'] };
+T.scenarios.forEach((s, i) => {
+  const tr = el('tr'); tr.append(el('td', s.name), el('td', s.malicious ? 'Attack' : 'Normal'));
+  [B.scenarios[i], s].forEach(r => { const td = el('td'); td.append(el('span', WORDS[r.result][0], WORDS[r.result][1]));
+    if (r.alert_count) td.append(' ' + plural(r.alert_count, 'alert')); tr.append(td); });
+  $('tune').append(tr);
+  if (s.result === 'missed') { const li = el('li'); li.append(el('b', s.name + '. '), s.note); $('misses').append(li); }
+});
+
+[...new Set(D.alerts.map(a => a.capture))].forEach(c => { const o = el('option', c); o.value = c; $('cap').append(o); });
+const at = (ip, port) => ip + (port === undefined ? '' : ' : ' + port);
+function draw() {
+  const q = $('q').value.toLowerCase(), c = $('cap').value;
+  const rows = D.alerts.filter(a => (!c || a.capture === c) && [a.src_addr, a.dst_addr, a.rule, a.msg].join(' ').toLowerCase().includes(q));
+  $('count').textContent = rows.length + ' of ' + plural(D.alerts.length, 'alert') + (rows.length ? '' : '. Nothing matches this filter.');
+  $('alerts').replaceChildren(...rows.map(a => { const tr = el('tr');
+    [clock(a.seconds), a.capture, a.rule, a.msg, at(a.src_addr, a.src_port), at(a.dst_addr, a.dst_port)].forEach((v, i) => tr.append(el('td', v, i === 3 ? '' : 'mono')));
+    return tr; }));
+}
+$('q').oninput = $('cap').onchange = draw; draw();
+</script>
+</body>
+</html>

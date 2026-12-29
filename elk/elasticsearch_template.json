@@ -1,0 +1,20 @@
+{
+  "index_patterns": ["snort-alerts-*"],
+  "priority": 200,
+  "template": {
+    "settings": { "number_of_shards": 1, "number_of_replicas": 0 },
+    "mappings": {
+      "properties": {
+        "@timestamp": { "type": "date" },
+        "source": { "properties": { "ip": { "type": "ip" }, "port": { "type": "integer" } } },
+        "destination": { "properties": { "ip": { "type": "ip" }, "port": { "type": "integer" } } },
+        "network": { "properties": { "transport": { "type": "keyword" } } },
+        "rule": { "properties": { "id": { "type": "keyword" }, "name": { "type": "keyword" }, "category": { "type": "keyword" } } },
+        "event": { "properties": { "kind": { "type": "keyword" }, "dataset": { "type": "keyword" }, "severity": { "type": "integer" } } },
+        "observer": { "properties": { "vendor": { "type": "keyword" }, "type": { "type": "keyword" } } },
+        "threat": { "properties": { "technique": { "properties": { "id": { "type": "keyword" }, "name": { "type": "keyword" } } } } },
+        "snort": { "properties": { "gid": { "type": "integer" }, "sid": { "type": "integer" }, "rev": { "type": "integer" }, "pkt_num": { "type": "long" }, "service": { "type": "keyword" } } }
+      }
+    }
+  }
+}

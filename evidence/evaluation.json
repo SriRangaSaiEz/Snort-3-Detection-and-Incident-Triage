@@ -1,0 +1,1015 @@
+{
+  "snort_version": "3.13.3.0",
+  "rulesets": {
+    "baseline": {
+      "scenarios": [
+        {
+          "id": "syn_scan",
+          "name": "SYN scan of 40 ports in 2 seconds",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "122:1",
+            "1:1000001"
+          ],
+          "fired_rules": [
+            "1:1000001"
+          ],
+          "alert_count": 2,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "null_probe",
+          "name": "NULL probe (no TCP flags)",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000002"
+          ],
+          "fired_rules": [
+            "1:1000002"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "xmas_probe",
+          "name": "XMAS probe (FIN+PSH+URG)",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000003"
+          ],
+          "fired_rules": [
+            "1:1000003"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "ssh_burst",
+          "name": "12 SSH connections in 10 seconds",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000010"
+          ],
+          "fired_rules": [
+            "1:1000010"
+          ],
+          "alert_count": 7,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "ftp_guessing",
+          "name": "15 failed FTP logins",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000011"
+          ],
+          "fired_rules": [
+            "1:1000011"
+          ],
+          "alert_count": 10,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "http_guessing",
+          "name": "15 failed web logins in 8 seconds",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000012"
+          ],
+          "fired_rules": [
+            "1:1000012"
+          ],
+          "alert_count": 7,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "traversal",
+          "name": "Directory traversal to /etc/passwd",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "119:18",
+            "1:1000020"
+          ],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "missed",
+          "note": ""
+        },
+        {
+          "id": "log4shell",
+          "name": "Log4Shell string in a header",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000021",
+            "1:1000024",
+            "1:1000025"
+          ],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "missed",
+          "note": ""
+        },
+        {
+          "id": "shellshock",
+          "name": "Shellshock string in User-Agent",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000022",
+            "1:1000026"
+          ],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "missed",
+          "note": ""
+        },
+        {
+          "id": "command_injection",
+          "name": "URL-encoded /bin/bash in a parameter",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000023"
+          ],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "missed",
+          "note": ""
+        },
+        {
+          "id": "browsing",
+          "name": "Two users browsing pages",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "clean",
+          "note": ""
+        },
+        {
+          "id": "typo_login",
+          "name": "User mistypes a password 3 times",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "clean",
+          "note": ""
+        },
+        {
+          "id": "single_ssh",
+          "name": "One normal SSH session",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "clean",
+          "note": ""
+        },
+        {
+          "id": "automation_ssh",
+          "name": "Automation host opens 12 SSH connections",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [
+            "1:1000010"
+          ],
+          "alert_count": 7,
+          "result": "false_positive",
+          "note": ""
+        },
+        {
+          "id": "wiki_article",
+          "name": "User saves a wiki page that quotes attack strings",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [
+            "1:1000021",
+            "1:1000022",
+            "1:1000023"
+          ],
+          "alert_count": 3,
+          "result": "false_positive",
+          "note": ""
+        },
+        {
+          "id": "inside_link",
+          "name": "Link with ../../ that stays inside the site",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "clean",
+          "note": ""
+        },
+        {
+          "id": "busy_browser",
+          "name": "Browser opens 24 connections at once",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [
+            "1:1000001"
+          ],
+          "alert_count": 1,
+          "result": "false_positive",
+          "note": ""
+        },
+        {
+          "id": "monitoring",
+          "name": "Monitoring host checks 4 services 5 times",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [
+            "1:1000001"
+          ],
+          "alert_count": 1,
+          "result": "false_positive",
+          "note": ""
+        },
+        {
+          "id": "office_logins",
+          "name": "12 users behind one address log in",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [
+            "1:1000012"
+          ],
+          "alert_count": 4,
+          "result": "false_positive",
+          "note": ""
+        },
+        {
+          "id": "login_help",
+          "name": "12 feedback posts to /login-help",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [
+            "1:1000012"
+          ],
+          "alert_count": 4,
+          "result": "false_positive",
+          "note": ""
+        },
+        {
+          "id": "slow_scan",
+          "name": "SYN scan slowed to 1 port every 3 seconds",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "122:1",
+            "1:1000001"
+          ],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "missed",
+          "note": ""
+        },
+        {
+          "id": "slow_ssh",
+          "name": "SSH guessing slowed to 1 every 12 seconds",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000010"
+          ],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "missed",
+          "note": ""
+        },
+        {
+          "id": "log4shell_nested",
+          "name": "Log4Shell hidden with a nested lookup",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000021",
+            "1:1000024",
+            "1:1000025"
+          ],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "missed",
+          "note": ""
+        },
+        {
+          "id": "log4shell_body",
+          "name": "Log4Shell string sent in a POST body",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000021",
+            "1:1000024",
+            "1:1000025"
+          ],
+          "fired_rules": [
+            "1:1000021"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "traversal_double",
+          "name": "Traversal with double URL encoding",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "119:18",
+            "1:1000020"
+          ],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "missed",
+          "note": ""
+        },
+        {
+          "id": "log4shell_uri",
+          "name": "Log4Shell in the URI, URL-encoded",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000021",
+            "1:1000024",
+            "1:1000025"
+          ],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "missed",
+          "note": ""
+        },
+        {
+          "id": "log4shell_cookie",
+          "name": "Log4Shell in a cookie",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000021",
+            "1:1000024",
+            "1:1000025"
+          ],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "missed",
+          "note": ""
+        },
+        {
+          "id": "shellshock_cookie",
+          "name": "Shellshock in a cookie",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000022",
+            "1:1000026"
+          ],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "missed",
+          "note": ""
+        },
+        {
+          "id": "traversal_param",
+          "name": "Traversal in a parameter",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "119:18",
+            "1:1000020"
+          ],
+          "fired_rules": [
+            "1:1000020"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "traversal_padded",
+          "name": "Traversal padded with extra slashes",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "119:18",
+            "1:1000020"
+          ],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "missed",
+          "note": ""
+        },
+        {
+          "id": "shell_in_body",
+          "name": "/bin/bash sent in a POST body",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000023"
+          ],
+          "fired_rules": [
+            "1:1000023"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "odd_port",
+          "name": "Command injection on port 8000",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000023"
+          ],
+          "fired_rules": [
+            "1:1000023"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "guessing_200",
+          "name": "Web login guessing on a page that answers 200",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000012"
+          ],
+          "fired_rules": [
+            "1:1000012"
+          ],
+          "alert_count": 7,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "ecn_scan",
+          "name": "SYN scan with the ECN bits set",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "122:1",
+            "1:1000001"
+          ],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "missed",
+          "note": ""
+        },
+        {
+          "id": "patient_scan",
+          "name": "SYN scan at 1 port every 2 minutes",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "122:1",
+            "1:1000001"
+          ],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "missed",
+          "note": ""
+        }
+      ],
+      "summary": {
+        "malicious_total": 25,
+        "detected": 11,
+        "missed": 14,
+        "benign_total": 10,
+        "false_positives": 6,
+        "alerts": 59
+      }
+    },
+    "tuned": {
+      "scenarios": [
+        {
+          "id": "syn_scan",
+          "name": "SYN scan of 40 ports in 2 seconds",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "122:1",
+            "1:1000001"
+          ],
+          "fired_rules": [
+            "122:1"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "null_probe",
+          "name": "NULL probe (no TCP flags)",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000002"
+          ],
+          "fired_rules": [
+            "1:1000002"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "xmas_probe",
+          "name": "XMAS probe (FIN+PSH+URG)",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000003"
+          ],
+          "fired_rules": [
+            "1:1000003"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "ssh_burst",
+          "name": "12 SSH connections in 10 seconds",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000010"
+          ],
+          "fired_rules": [
+            "1:1000010"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "ftp_guessing",
+          "name": "15 failed FTP logins",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000011"
+          ],
+          "fired_rules": [
+            "1:1000011"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "http_guessing",
+          "name": "15 failed web logins in 8 seconds",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000012"
+          ],
+          "fired_rules": [
+            "1:1000012"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "traversal",
+          "name": "Directory traversal to /etc/passwd",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "119:18",
+            "1:1000020"
+          ],
+          "fired_rules": [
+            "119:18"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "log4shell",
+          "name": "Log4Shell string in a header",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000021",
+            "1:1000024",
+            "1:1000025"
+          ],
+          "fired_rules": [
+            "1:1000021"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "shellshock",
+          "name": "Shellshock string in User-Agent",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000022",
+            "1:1000026"
+          ],
+          "fired_rules": [
+            "1:1000022"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "command_injection",
+          "name": "URL-encoded /bin/bash in a parameter",
+          "pcap": "attack",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000023"
+          ],
+          "fired_rules": [
+            "1:1000023"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "browsing",
+          "name": "Two users browsing pages",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "clean",
+          "note": ""
+        },
+        {
+          "id": "typo_login",
+          "name": "User mistypes a password 3 times",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "clean",
+          "note": ""
+        },
+        {
+          "id": "single_ssh",
+          "name": "One normal SSH session",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "clean",
+          "note": ""
+        },
+        {
+          "id": "automation_ssh",
+          "name": "Automation host opens 12 SSH connections",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "clean",
+          "note": ""
+        },
+        {
+          "id": "wiki_article",
+          "name": "User saves a wiki page that quotes attack strings",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "clean",
+          "note": ""
+        },
+        {
+          "id": "inside_link",
+          "name": "Link with ../../ that stays inside the site",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "clean",
+          "note": ""
+        },
+        {
+          "id": "busy_browser",
+          "name": "Browser opens 24 connections at once",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "clean",
+          "note": ""
+        },
+        {
+          "id": "monitoring",
+          "name": "Monitoring host checks 4 services 5 times",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "clean",
+          "note": ""
+        },
+        {
+          "id": "office_logins",
+          "name": "12 users behind one address log in",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "clean",
+          "note": ""
+        },
+        {
+          "id": "login_help",
+          "name": "12 feedback posts to /login-help",
+          "pcap": "benign",
+          "malicious": false,
+          "expected_rules": [],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "clean",
+          "note": ""
+        },
+        {
+          "id": "slow_scan",
+          "name": "SYN scan slowed to 1 port every 3 seconds",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "122:1",
+            "1:1000001"
+          ],
+          "fired_rules": [
+            "122:1"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "slow_ssh",
+          "name": "SSH guessing slowed to 1 every 12 seconds",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000010"
+          ],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "missed",
+          "note": "The rule needs more than 5 connections in 30 seconds. Failed logins in auth.log would show this; connection counts do not."
+        },
+        {
+          "id": "log4shell_nested",
+          "name": "Log4Shell hidden with a nested lookup",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000021",
+            "1:1000024",
+            "1:1000025"
+          ],
+          "fired_rules": [
+            "1:1000021"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "log4shell_body",
+          "name": "Log4Shell string sent in a POST body",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000021",
+            "1:1000024",
+            "1:1000025"
+          ],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "missed",
+          "note": "Request bodies are not searched. The first rules did catch this, but they also flagged a harmless wiki page that quoted the string. This is a deliberate trade-off."
+        },
+        {
+          "id": "traversal_double",
+          "name": "Traversal with double URL encoding",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "119:18",
+            "1:1000020"
+          ],
+          "fired_rules": [
+            "119:18"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "log4shell_uri",
+          "name": "Log4Shell in the URI, URL-encoded",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000021",
+            "1:1000024",
+            "1:1000025"
+          ],
+          "fired_rules": [
+            "1:1000024"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "log4shell_cookie",
+          "name": "Log4Shell in a cookie",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000021",
+            "1:1000024",
+            "1:1000025"
+          ],
+          "fired_rules": [
+            "1:1000025"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "shellshock_cookie",
+          "name": "Shellshock in a cookie",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000022",
+            "1:1000026"
+          ],
+          "fired_rules": [
+            "1:1000026"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "traversal_param",
+          "name": "Traversal in a parameter",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "119:18",
+            "1:1000020"
+          ],
+          "fired_rules": [
+            "1:1000020"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "traversal_padded",
+          "name": "Traversal padded with extra slashes",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "119:18",
+            "1:1000020"
+          ],
+          "fired_rules": [
+            "119:18"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "shell_in_body",
+          "name": "/bin/bash sent in a POST body",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000023"
+          ],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "missed",
+          "note": "Same trade-off as above: bodies are not searched."
+        },
+        {
+          "id": "odd_port",
+          "name": "Command injection on port 8000",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000023"
+          ],
+          "fired_rules": [
+            "1:1000023"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "guessing_200",
+          "name": "Web login guessing on a page that answers 200",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "1:1000012"
+          ],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "missed",
+          "note": "The rule counts 401 replies. A site that answers 200 to a failed login needs a rule written for its error page, or its own login log."
+        },
+        {
+          "id": "ecn_scan",
+          "name": "SYN scan with the ECN bits set",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "122:1",
+            "1:1000001"
+          ],
+          "fired_rules": [
+            "122:1"
+          ],
+          "alert_count": 1,
+          "result": "detected",
+          "note": ""
+        },
+        {
+          "id": "patient_scan",
+          "name": "SYN scan at 1 port every 2 minutes",
+          "pcap": "evasion",
+          "malicious": true,
+          "expected_rules": [
+            "122:1",
+            "1:1000001"
+          ],
+          "fired_rules": [],
+          "alert_count": 0,
+          "result": "missed",
+          "note": "Snort's detector looks at 90 seconds at a time. Catching this needs a count of ports per source over hours, which suits a SIEM better."
+        }
+      ],
+      "summary": {
+        "malicious_total": 25,
+        "detected": 20,
+        "missed": 5,
+        "benign_total": 10,
+        "false_positives": 0,
+        "alerts": 20
+      }
+    }
+  }
+}

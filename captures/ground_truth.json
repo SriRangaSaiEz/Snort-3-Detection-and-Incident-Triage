@@ -1,0 +1,425 @@
+{
+  "server": "192.168.56.10",
+  "scenarios": [
+    {
+      "id": "syn_scan",
+      "name": "SYN scan of 40 ports in 2 seconds",
+      "pcap": "attack",
+      "src": "192.168.56.105",
+      "malicious": true,
+      "expected_rules": [
+        "122:1",
+        "1:1000001"
+      ],
+      "start": 1796115600.0,
+      "end": 1796115602.166
+    },
+    {
+      "id": "null_probe",
+      "name": "NULL probe (no TCP flags)",
+      "pcap": "attack",
+      "src": "192.168.56.105",
+      "malicious": true,
+      "expected_rules": [
+        "1:1000002"
+      ],
+      "start": 1796115607.166,
+      "end": 1796115607.17
+    },
+    {
+      "id": "xmas_probe",
+      "name": "XMAS probe (FIN+PSH+URG)",
+      "pcap": "attack",
+      "src": "192.168.56.105",
+      "malicious": true,
+      "expected_rules": [
+        "1:1000003"
+      ],
+      "start": 1796115609.17,
+      "end": 1796115609.174
+    },
+    {
+      "id": "ssh_burst",
+      "name": "12 SSH connections in 10 seconds",
+      "pcap": "attack",
+      "src": "192.168.56.105",
+      "malicious": true,
+      "expected_rules": [
+        "1:1000010"
+      ],
+      "start": 1796115619.174,
+      "end": 1796115629.11
+    },
+    {
+      "id": "ftp_guessing",
+      "name": "15 failed FTP logins",
+      "pcap": "attack",
+      "src": "192.168.56.105",
+      "malicious": true,
+      "expected_rules": [
+        "1:1000011"
+      ],
+      "start": 1796115639.11,
+      "end": 1796115639.366
+    },
+    {
+      "id": "http_guessing",
+      "name": "15 failed web logins in 8 seconds",
+      "pcap": "attack",
+      "src": "192.168.56.105",
+      "malicious": true,
+      "expected_rules": [
+        "1:1000012"
+      ],
+      "start": 1796115649.366,
+      "end": 1796115657.166
+    },
+    {
+      "id": "traversal",
+      "name": "Directory traversal to /etc/passwd",
+      "pcap": "attack",
+      "src": "192.168.56.105",
+      "malicious": true,
+      "expected_rules": [
+        "119:18",
+        "1:1000020"
+      ],
+      "start": 1796115667.166,
+      "end": 1796115667.186
+    },
+    {
+      "id": "log4shell",
+      "name": "Log4Shell string in a header",
+      "pcap": "attack",
+      "src": "192.168.56.105",
+      "malicious": true,
+      "expected_rules": [
+        "1:1000021",
+        "1:1000024",
+        "1:1000025"
+      ],
+      "start": 1796115672.186,
+      "end": 1796115672.206
+    },
+    {
+      "id": "shellshock",
+      "name": "Shellshock string in User-Agent",
+      "pcap": "attack",
+      "src": "192.168.56.105",
+      "malicious": true,
+      "expected_rules": [
+        "1:1000022",
+        "1:1000026"
+      ],
+      "start": 1796115677.206,
+      "end": 1796115677.226
+    },
+    {
+      "id": "command_injection",
+      "name": "URL-encoded /bin/bash in a parameter",
+      "pcap": "attack",
+      "src": "192.168.56.105",
+      "malicious": true,
+      "expected_rules": [
+        "1:1000023"
+      ],
+      "start": 1796115682.226,
+      "end": 1796115682.246
+    },
+    {
+      "id": "browsing",
+      "name": "Two users browsing pages",
+      "pcap": "benign",
+      "src": "192.168.56.20,192.168.56.21",
+      "malicious": false,
+      "expected_rules": [],
+      "start": 1796119200.0,
+      "end": 1796119215.2
+    },
+    {
+      "id": "typo_login",
+      "name": "User mistypes a password 3 times",
+      "pcap": "benign",
+      "src": "192.168.56.20",
+      "malicious": false,
+      "expected_rules": [],
+      "start": 1796119220.2,
+      "end": 1796119232.28
+    },
+    {
+      "id": "single_ssh",
+      "name": "One normal SSH session",
+      "pcap": "benign",
+      "src": "192.168.56.20",
+      "malicious": false,
+      "expected_rules": [],
+      "start": 1796119237.28,
+      "end": 1796119237.308
+    },
+    {
+      "id": "automation_ssh",
+      "name": "Automation host opens 12 SSH connections",
+      "pcap": "benign",
+      "src": "192.168.56.30",
+      "malicious": false,
+      "expected_rules": [],
+      "start": 1796119242.308,
+      "end": 1796119257.044
+    },
+    {
+      "id": "wiki_article",
+      "name": "User saves a wiki page that quotes attack strings",
+      "pcap": "benign",
+      "src": "192.168.56.21",
+      "malicious": false,
+      "expected_rules": [],
+      "start": 1796119262.044,
+      "end": 1796119262.064
+    },
+    {
+      "id": "inside_link",
+      "name": "Link with ../../ that stays inside the site",
+      "pcap": "benign",
+      "src": "192.168.56.21",
+      "malicious": false,
+      "expected_rules": [],
+      "start": 1796119267.064,
+      "end": 1796119267.084
+    },
+    {
+      "id": "busy_browser",
+      "name": "Browser opens 24 connections at once",
+      "pcap": "benign",
+      "src": "192.168.56.20",
+      "malicious": false,
+      "expected_rules": [],
+      "start": 1796119272.084,
+      "end": 1796119273.764
+    },
+    {
+      "id": "monitoring",
+      "name": "Monitoring host checks 4 services 5 times",
+      "pcap": "benign",
+      "src": "192.168.56.31",
+      "malicious": false,
+      "expected_rules": [],
+      "start": 1796119278.764,
+      "end": 1796119281.004
+    },
+    {
+      "id": "office_logins",
+      "name": "12 users behind one address log in",
+      "pcap": "benign",
+      "src": "192.168.56.40",
+      "malicious": false,
+      "expected_rules": [],
+      "start": 1796119286.004,
+      "end": 1796119298.244
+    },
+    {
+      "id": "login_help",
+      "name": "12 feedback posts to /login-help",
+      "pcap": "benign",
+      "src": "192.168.56.40",
+      "malicious": false,
+      "expected_rules": [],
+      "start": 1796119328.244,
+      "end": 1796119340.484
+    },
+    {
+      "id": "slow_scan",
+      "name": "SYN scan slowed to 1 port every 3 seconds",
+      "pcap": "evasion",
+      "src": "192.168.56.106",
+      "malicious": true,
+      "expected_rules": [
+        "122:1",
+        "1:1000001"
+      ],
+      "start": 1796122800.0,
+      "end": 1796122860.08
+    },
+    {
+      "id": "slow_ssh",
+      "name": "SSH guessing slowed to 1 every 12 seconds",
+      "pcap": "evasion",
+      "src": "192.168.56.106",
+      "malicious": true,
+      "expected_rules": [
+        "1:1000010"
+      ],
+      "start": 1796122930.08,
+      "end": 1796123050.36
+    },
+    {
+      "id": "log4shell_nested",
+      "name": "Log4Shell hidden with a nested lookup",
+      "pcap": "evasion",
+      "src": "192.168.56.106",
+      "malicious": true,
+      "expected_rules": [
+        "1:1000021",
+        "1:1000024",
+        "1:1000025"
+      ],
+      "start": 1796123120.36,
+      "end": 1796123120.38
+    },
+    {
+      "id": "log4shell_body",
+      "name": "Log4Shell string sent in a POST body",
+      "pcap": "evasion",
+      "src": "192.168.56.106",
+      "malicious": true,
+      "expected_rules": [
+        "1:1000021",
+        "1:1000024",
+        "1:1000025"
+      ],
+      "start": 1796123190.38,
+      "end": 1796123190.4
+    },
+    {
+      "id": "traversal_double",
+      "name": "Traversal with double URL encoding",
+      "pcap": "evasion",
+      "src": "192.168.56.106",
+      "malicious": true,
+      "expected_rules": [
+        "119:18",
+        "1:1000020"
+      ],
+      "start": 1796123260.4,
+      "end": 1796123260.42
+    },
+    {
+      "id": "log4shell_uri",
+      "name": "Log4Shell in the URI, URL-encoded",
+      "pcap": "evasion",
+      "src": "192.168.56.106",
+      "malicious": true,
+      "expected_rules": [
+        "1:1000021",
+        "1:1000024",
+        "1:1000025"
+      ],
+      "start": 1796123330.42,
+      "end": 1796123330.44
+    },
+    {
+      "id": "log4shell_cookie",
+      "name": "Log4Shell in a cookie",
+      "pcap": "evasion",
+      "src": "192.168.56.106",
+      "malicious": true,
+      "expected_rules": [
+        "1:1000021",
+        "1:1000024",
+        "1:1000025"
+      ],
+      "start": 1796123400.44,
+      "end": 1796123400.46
+    },
+    {
+      "id": "shellshock_cookie",
+      "name": "Shellshock in a cookie",
+      "pcap": "evasion",
+      "src": "192.168.56.106",
+      "malicious": true,
+      "expected_rules": [
+        "1:1000022",
+        "1:1000026"
+      ],
+      "start": 1796123470.46,
+      "end": 1796123470.48
+    },
+    {
+      "id": "traversal_param",
+      "name": "Traversal in a parameter",
+      "pcap": "evasion",
+      "src": "192.168.56.106",
+      "malicious": true,
+      "expected_rules": [
+        "119:18",
+        "1:1000020"
+      ],
+      "start": 1796123540.48,
+      "end": 1796123540.5
+    },
+    {
+      "id": "traversal_padded",
+      "name": "Traversal padded with extra slashes",
+      "pcap": "evasion",
+      "src": "192.168.56.106",
+      "malicious": true,
+      "expected_rules": [
+        "119:18",
+        "1:1000020"
+      ],
+      "start": 1796123610.5,
+      "end": 1796123610.52
+    },
+    {
+      "id": "shell_in_body",
+      "name": "/bin/bash sent in a POST body",
+      "pcap": "evasion",
+      "src": "192.168.56.106",
+      "malicious": true,
+      "expected_rules": [
+        "1:1000023"
+      ],
+      "start": 1796123680.52,
+      "end": 1796123680.54
+    },
+    {
+      "id": "odd_port",
+      "name": "Command injection on port 8000",
+      "pcap": "evasion",
+      "src": "192.168.56.106",
+      "malicious": true,
+      "expected_rules": [
+        "1:1000023"
+      ],
+      "start": 1796123750.54,
+      "end": 1796123750.56
+    },
+    {
+      "id": "guessing_200",
+      "name": "Web login guessing on a page that answers 200",
+      "pcap": "evasion",
+      "src": "192.168.56.106",
+      "malicious": true,
+      "expected_rules": [
+        "1:1000012"
+      ],
+      "start": 1796123820.56,
+      "end": 1796123828.36
+    },
+    {
+      "id": "ecn_scan",
+      "name": "SYN scan with the ECN bits set",
+      "pcap": "evasion",
+      "src": "192.168.56.107",
+      "malicious": true,
+      "expected_rules": [
+        "122:1",
+        "1:1000001"
+      ],
+      "start": 1796123928.36,
+      "end": 1796123930.52
+    },
+    {
+      "id": "patient_scan",
+      "name": "SYN scan at 1 port every 2 minutes",
+      "pcap": "evasion",
+      "src": "192.168.56.108",
+      "malicious": true,
+      "expected_rules": [
+        "122:1",
+        "1:1000001"
+      ],
+      "start": 1796124030.52,
+      "end": 1796126430.6
+    }
+  ]
+}

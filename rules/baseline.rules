@@ -1,0 +1,18 @@
+# The first version of the rules, ported so Snort 3 can load them and kept to measure
+# tuning against. Do not use these for detection.
+#   - "threshold" moved to an event_filter in snort/baseline.lua (same behaviour)
+#   - "nocase" and the HTTP options moved to Snort 3 syntax
+# The port changes one thing: in Snort 3, traffic handled by the HTTP inspector exposes
+# only the body to a plain "content". SIDs 1000021 and 1000022 may have matched headers
+# in Snort 2, which was never installed for this lab.
+
+alert tcp $EXTERNAL_NET any -> $HOME_NET any ( msg:"SYN scan"; flags:S; classtype:attempted-recon; sid:1000001; rev:1; )
+alert tcp $EXTERNAL_NET any -> $HOME_NET any ( msg:"NULL scan"; flags:0; classtype:attempted-recon; sid:1000002; rev:1; )
+alert tcp $EXTERNAL_NET any -> $HOME_NET any ( msg:"XMAS scan"; flags:FPU; classtype:attempted-recon; sid:1000003; rev:1; )
+alert tcp $EXTERNAL_NET any -> $HOME_NET 22 ( msg:"SSH login attempts"; flow:to_server,established; content:"SSH-"; detection_filter:track by_src, count 5, seconds 30; classtype:attempted-admin; sid:1000010; rev:2; )
+alert tcp $HOME_NET 21 -> $EXTERNAL_NET any ( msg:"FTP login failures"; flow:from_server,established; content:"530 Login incorrect"; detection_filter:track by_dst, count 5, seconds 30; classtype:attempted-admin; sid:1000011; rev:1; )
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS ( msg:"HTTP login attempts"; flow:to_server,established; http_method; content:"POST"; http_uri; content:"/login"; detection_filter:track by_src, count 8, seconds 20; classtype:attempted-admin; sid:1000012; rev:1; )
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS ( msg:"Directory traversal"; flow:to_server,established; http_uri; content:"../.."; classtype:web-application-attack; sid:1000020; rev:1; )
+alert tcp $EXTERNAL_NET any -> $HOME_NET any ( msg:"Log4Shell string"; flow:to_server,established; content:"${jndi:",nocase; classtype:attempted-admin; sid:1000021; rev:1; )
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS ( msg:"Shellshock string"; flow:to_server,established; content:"() {"; classtype:attempted-admin; sid:1000022; rev:1; )
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS ( msg:"/bin/bash in payload"; flow:to_server,established; content:"/bin/bash",nocase; classtype:web-application-attack; sid:1000023; rev:1; )
