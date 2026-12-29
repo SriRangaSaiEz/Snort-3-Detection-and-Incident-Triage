@@ -49,6 +49,16 @@ def belongs(alert, scenario):
     return in_time and (alert["src_addr"] in hosts or alert["dst_addr"] in hosts)
 
 
+def validate_assignments(scenarios, alerts):
+    """An unassigned alert and a duplicate assignment can cancel out in totals."""
+    for capture, records in alerts.items():
+        candidates = [s for s in scenarios if s["pcap"] == capture]
+        for index, alert in enumerate(records, start=1):
+            matches = sum(belongs(alert, s) for s in candidates)
+            if matches != 1:
+                raise ValueError(f"{capture} alert {index} matched {matches} scenarios, expected one")
+
+
 def judge(scenario, alerts, ruleset):
     mine = [a for a in alerts if belongs(a, scenario)]
     fired = sorted({"%d:%d" % (a["gid"], a["sid"]) for a in mine})
@@ -73,10 +83,11 @@ def main():
     report = {"snort_version": version, "rulesets": {}}
     for ruleset in ("baseline", "tuned"):
         alerts = {c: run_snort(c, ruleset) for c in ("attack", "benign", "evasion")}
+        try:
+            validate_assignments(scenarios, alerts)
+        except ValueError as error:
+            sys.exit(f"{ruleset}: {error}")
         rows = [judge(s, alerts[s["pcap"]], ruleset) for s in scenarios]
-        # An alert that fits no scenario means the scoring is wrong, so stop.
-        if sum(r["alert_count"] for r in rows) != sum(map(len, alerts.values())):
-            sys.exit("%s: some alerts match no scenario, or more than one" % ruleset)
         count = lambda result: sum(r["result"] == result for r in rows)
         report["rulesets"][ruleset] = {"scenarios": rows, "summary": {
             "malicious_total": sum(r["malicious"] for r in rows),

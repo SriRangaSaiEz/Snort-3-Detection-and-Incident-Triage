@@ -1,8 +1,6 @@
 # Optional: send the alerts to ELK
 
-**Status: not run yet.** The lab was built on an 8 GB Mac without Docker, where
-Elasticsearch, Logstash and Kibana do not fit comfortably. The files here were
-checked by reading and by syntax only. Treat them as a starting point.
+**Status: unverified.** This optional configuration has not been tested end to end. The standalone HTML dashboard works independently. Elasticsearch authentication is disabled for this local lab. Keep the published ports bound to loopback and use only disposable synthetic data.
 
 On a machine with Docker and about 4 GB free:
 
@@ -18,6 +16,4 @@ files that do not start with `baseline_`. Then open <http://localhost:5601>, cre
 a data view for `snort-alerts-*` with `@timestamp`, and set the time range to
 1 December 2026 (the capture date).
 
-There is no dashboard file, because one has not been built and exported from a
-running Kibana. An earlier version of this repo had a hand-written export; it
-was removed because its fields did not match the index.
+This directory contains no exported Kibana dashboard. Stop the optional services from this directory with `docker compose down`.

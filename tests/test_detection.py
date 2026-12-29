@@ -190,6 +190,15 @@ class Scoring(unittest.TestCase):
     def test_alerts_outside_the_scenario_do_not_count(self):
         self.assertEqual(self.result(self.ATTACK, (9, 5, "1.1.1.1"), (21, 5, "1.1.1.1"), (15, 5, "2.2.2.2")), ("missed", 0))
 
+    def test_each_alert_must_match_exactly_one_scenario(self):
+        match = {"seconds": 12, "src_addr": "1.1.1.1", "dst_addr": "9.9.9.9"}
+        outside = dict(match, seconds=30)
+        evaluate.validate_assignments([self.ATTACK], {"p": [match]})
+        with self.assertRaisesRegex(ValueError, "matched 0 scenarios"):
+            evaluate.validate_assignments([self.ATTACK], {"p": [outside]})
+        with self.assertRaisesRegex(ValueError, "matched 2 scenarios"):
+            evaluate.validate_assignments([self.ATTACK, self.NORMAL], {"p": [match, outside]})
+
     def test_committed_summary_matches_its_rows(self):
         with open(ROOT + "/evidence/evaluation.json") as f:
             for name, r in json.load(f)["rulesets"].items():

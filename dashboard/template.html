@@ -49,7 +49,7 @@ th,td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); 
 <p id="explain" class="panel" aria-live="polite"></p>
 
 <h2>Incidents</h2>
-<p class="muted">Each dot is one Snort alert. Select a dot to see the rule that fired.</p>
+<p class="muted">Each dot marks the first alert for a rule, target and port. Select it to see the rule and alert count.</p>
 <div class="picker" id="picker"></div>
 <div class="panel">
   <div id="lanes"></div>
@@ -63,7 +63,7 @@ th,td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); 
 
 <h2>Before and after tuning</h2>
 <p id="tuneText"></p>
-<div class="scroll"><table><thead><tr><th>Scenario</th><th>Traffic</th><th>First rules</th><th>Tuned rules</th></tr></thead><tbody id="tune"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Scenario</th><th>Traffic</th><th>Baseline</th><th>Tuned rules</th></tr></thead><tbody id="tune"></tbody></table></div>
 
 <h2>What it still misses</h2>
 <ul id="misses"></ul>
@@ -100,7 +100,7 @@ function showIncident(inc) {
     rows.filter(r => r.stage === name).forEach(r => {
       const d = el('button', undefined, 'dot');
       d.style.left = (end > start ? (r.first - start) / (end - start) * 100 : 50) + '%';
-      const label = clock(r.first) + '  ' + r.msg + ', rule ' + r.rule + ', ' + r.target + (r.port ? ' port ' + r.port : '') + (r.technique ? ', ATT&CK ' + r.technique : '') + ', ' + plural(r.count, 'alert');
+      const label = clock(r.first) + '  ' + r.msg + ', rule ' + r.rule + ', ' + r.target + (r.port != null ? ' port ' + r.port : '') + (r.technique ? ', ATT&CK ' + r.technique : '') + ', ' + plural(r.count, 'alert');
       d.title = label; d.setAttribute('aria-label', label);
       d.onclick = () => { press(box, d); $('picked').textContent = label; };
       track.append(d);
@@ -121,7 +121,7 @@ D.incidents.forEach((inc, i) => {
 });
 
 const B = D.baseline, T = D.tuned, b = B.summary, t = T.summary;
-$('tuneText').textContent = 'The first rules caught ' + b.detected + ' of ' + b.malicious_total + ' attack scenarios and raised false alarms on ' + b.false_positives + ' of ' + b.benign_total + ' normal ones, with ' + b.alerts + ' alerts. The tuned rules catch ' + t.detected + ' of ' + t.malicious_total + ', with false alarms on ' + t.false_positives + ' of ' + t.benign_total + ' and ' + t.alerts + ' alerts. The first rules were ported from Snort 2, and two of their misses may come from that port. The same person wrote the traffic and the rules, so these numbers do not predict results on a real network.';
+$('tuneText').textContent = 'The baseline rules caught ' + b.detected + ' of ' + b.malicious_total + ' attack scenarios and raised false alarms on ' + b.false_positives + ' of ' + b.benign_total + ' normal ones, with ' + b.alerts + ' alerts. The tuned rules catch ' + t.detected + ' of ' + t.malicious_total + ', with false alarms on ' + t.false_positives + ' of ' + t.benign_total + ' and ' + t.alerts + ' alerts. The first rules were ported from Snort 2, and two of their misses may come from that port. Both runs used the same synthetic captures that informed tuning. Results on other networks may differ.';
 const WORDS = { detected:['Caught','good'], missed:['Missed','bad'], clean:['No alert (correct)','good'], false_positive:['False alarm','warn'] };
 T.scenarios.forEach((s, i) => {
   const tr = el('tr'); tr.append(el('td', s.name), el('td', s.malicious ? 'Attack' : 'Normal'));
@@ -132,7 +132,7 @@ T.scenarios.forEach((s, i) => {
 });
 
 [...new Set(D.alerts.map(a => a.capture))].forEach(c => { const o = el('option', c); o.value = c; $('cap').append(o); });
-const at = (ip, port) => ip + (port === undefined ? '' : ' : ' + port);
+const at = (ip, port) => ip + (port == null ? '' : ' : ' + port);
 function draw() {
   const q = $('q').value.toLowerCase(), c = $('cap').value;
   const rows = D.alerts.filter(a => (!c || a.capture === c) && [a.src_addr, a.dst_addr, a.rule, a.msg].join(' ').toLowerCase().includes(q));

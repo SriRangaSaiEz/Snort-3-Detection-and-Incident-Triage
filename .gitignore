@@ -1,2 +1,9 @@
 __pycache__/
 .DS_Store
+
+# Local inputs and generated reports outside the synthetic demo
+/local/
+.env
+.env.*
+.venv/
+*.py[cod]

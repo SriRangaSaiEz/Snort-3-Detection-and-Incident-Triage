@@ -36,9 +36,7 @@ is taken over, SSH guessing from it raises no alert here.
 ## Problems found while testing
 
 **Results changed between runs.** I first excluded the automation host with Snort's
-`suppress`, alongside an `event_filter` on the same rule. In 24 identical runs the false
-alarm came back 9 times. With the exclusion in the rule, 40 of 40 runs agreed. I have not
-found the cause inside Snort.
+`suppress`, alongside an `event_filter` on the same rule. Repeated runs gave inconsistent results. Moving the exclusion into the rule made the observed results consistent. The original cause remains unconfirmed.
 
 **"No alerts" could mean "nothing was read".** Snort returned success for a text file, for
 an empty capture and for a link type it cannot decode. `run_snort.sh` now fails in all
@@ -48,8 +46,7 @@ three cases.
 incomplete checksums, and Snort skips those packets silently. Checksum validation is now
 off, which is reasonable for saved files.
 
-**The tests were too weak.** They passed while rules were deliberately broken. They now
-compare exact alert lists and check both sides of each limit.
+**Regression coverage.** The tests compare expected rule IDs and check boundary cases. An alert count alone can hide a change in which rule fired.
 
 ## What is still missed
 

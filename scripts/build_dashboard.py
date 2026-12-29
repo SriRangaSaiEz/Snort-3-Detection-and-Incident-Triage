@@ -32,11 +32,11 @@ def collect():
         {"title": "Capture", "fact": "%d attack, %d normal scenarios" % (attacks, len(scenarios) - attacks),
          "text": "A script writes network traffic to capture files with complete TCP connections. It also writes an answer key saying which traffic is an attack."},
         {"title": "Snort rules", "fact": "%d rules, %d alerts" % (rules, len(alerts)),
-         "text": "Snort reads each capture and compares the traffic with the rules. Every match becomes one JSON line with the time, addresses and rule number."},
+         "text": "Snort reads each capture and compares the traffic with the rules. Each emitted alert becomes one JSON line with the time, addresses and rule number."},
         {"title": "Correlator", "fact": "%d alerts into %d incidents" % (len(alerts), len(incidents)),
-         "text": "A Python script groups alerts by attacking address and starts a new incident after 5 quiet minutes. It adds a score with its reasons, so an analyst can choose what to open first."},
+         "text": "A Python script groups alerts by attacking address and starts a new incident when the gap exceeds 5 minutes. It adds a score with its reasons, so an analyst can choose what to open first."},
         {"title": "Report", "fact": "%d attacks missed, listed below" % evaluation["rulesets"]["tuned"]["summary"]["missed"],
-         "text": "The alerts are compared with the answer key to count catches, misses and false alarms. This page shows all three, including the attacks that got through."},
+         "text": "The alerts are compared with the answer key to count catches, misses and false alarms. This page shows all three, including the scenarios that triggered no expected alert."},
     ]
     return {"version": evaluation["snort_version"], "steps": steps, "incidents": incidents, "alerts": alerts,
             "baseline": evaluation["rulesets"]["baseline"], "tuned": evaluation["rulesets"]["tuned"]}

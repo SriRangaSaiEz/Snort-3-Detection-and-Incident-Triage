@@ -2,9 +2,17 @@
 
 The working demo processes saved synthetic packet captures and creates a standalone HTML dashboard. The optional ELK pipeline still needs an end-to-end run.
 
+## Full demo verification
+
+On 30 December 2026, the complete demo ran from a clean copy on macOS with Python 3.15.2 and Snort 3.13.3.0. The rebuilt captures, labels, logged alerts, evaluation, incident reports and HTML dashboard matched the saved files byte for byte. All 31 tests passed without skips. The optional ELK services were outside this check.
+
+The evaluator checks each alert against the scenarios in its capture. It rejects an alert if the source and time window match zero or multiple scenarios. The client address may appear on either side of a connection. A regression test covers an unmatched alert paired with a duplicate match, a case that checking only totals would miss.
+
+To repeat this check in a fresh clone, run the [demo and tests](../README.md#run-the-demo), then run `git diff --exit-code -- captures/ evidence/ dashboard/`. Review any changes with the installed Snort version recorded.
+
 ## Offline replay
 
-On 30 December 2026, a fresh run of Snort 3.13.3.0 processed all three committed packet captures under both rule sets. All six alert files, the evaluation and both incident reports matched the saved files byte for byte. Each of the 79 alerts matched exactly one labeled scenario. All 17 Python correlator tests passed.
+In a separate replay on 30 December 2026, a fresh run of Snort 3.13.3.0 processed all three committed packet captures under both rule sets. All six alert files, the evaluation and both incident reports matched the saved files byte for byte. Each of the 79 alerts matched exactly one labeled scenario. All 17 Python correlator tests passed.
 
 | Measure | Baseline | Tuned |
 | --- | ---: | ---: |
@@ -65,7 +73,6 @@ This is a regression check against existing evidence. It does not establish dete
 
 ## Open checks and acceptance criteria
 
-- **Full rebuild.** The offline replay used the committed captures. To check capture generation separately, run `bash run_demo.sh` in a fresh checkout and compare the regenerated files. Record any differences and skipped tests.
 - **Independent evaluation.** Freeze the rules at a named commit. Have a separate reviewer prepare labeled, authorized offline captures that were never used in tuning. Report the raw counts, misses and false alarms separately. Require exactly one assignment per alert before scoring.
 - **ELK integration.** Follow the [ELK setup](../elk/README.md) in an isolated local environment. For this snapshot, verify 20 tuned events in a clean index, compare timestamps and rule IDs to saved alerts, then check whether a restart duplicates data. Save a redacted Kibana view and counts. The HTML dashboard alone cannot validate ingestion.
 

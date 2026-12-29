@@ -9,8 +9,7 @@ Source `192.168.56.105`, 10 alerts in 82 seconds, score 100.
 
 1. **What happened?** A port scan, then repeated logins on SSH, FTP and the web login
    page, then four different web exploits. The order and speed suggest a tool.
-2. **Is it allowed?** The source is internal, so it is either an approved scanner or a
-   machine someone else controls. Check the list of approved scans first.
+2. **Is it allowed?** The source is internal. Check the owner, approved scan schedule and change records before attributing the activity.
 3. **Did anything work?**
 
    | Attempt | Server reply | Reading |
@@ -21,9 +20,8 @@ Source `192.168.56.105`, 10 alerts in 82 seconds, score 100.
    | Traversal, Shellshock, shell command | 404 | Probably failed |
    | Log4Shell | 200 | Unknown |
 
-4. **Log4Shell needs its own check.** It works when the server *logs* the string, so the
-   reply code says nothing.
-   - Does the server run Java with a vulnerable Log4j? If not, stop here.
+4. **Log4Shell needs its own check.** An HTTP status alone cannot establish whether a vulnerable component processed the input.
+   - Does the server run Java with a vulnerable Log4j? Confirm the application inventory and check any downstream logging services.
    - Did it make new outbound connections or DNS lookups afterwards? A lookup shows the
      string was processed. It does not prove code ran, and the callback can use another
      host, port or protocol than the one in the string.
@@ -32,17 +30,14 @@ Source `192.168.56.105`, 10 alerts in 82 seconds, score 100.
    `192.168.56.105`. Do not wait to find its owner. Keep its disk and memory for
    investigation, and collect logs from `192.168.56.10`.
 
-## INC-002: fewer alerts, more skill
+## INC-002: repeated activity over a longer window
 
 Source `192.168.56.106`, 9 alerts in 15 minutes, score 70.
 
-1. **What is different?** The attacker slowed the scan, spread the requests out and
-   disguised the strings (`${${lower:j}ndi:`, double encoding). Someone was avoiding
-   detection, which a score cannot show.
+1. **What is different?** Requests arrived farther apart and used alternate encodings. The sequence merits investigation even though the score is lower.
 2. **Read the replies, not only the codes.** `/download?file=../../../etc/passwd` returned
    200, which looks bad. The reply body is 2 bytes, `ok`, so no password file was sent.
-3. **What did the rules not say?** The same source also guessed SSH and web passwords
-   without raising an alert. Search the logs by source address, not by alert.
+3. **What did the rules not say?** The synthetic scenario labels include SSH and web login attempts for which the tuned rules did not alert. Check authentication logs for outcomes.
 4. **Decision:** same as INC-001. The lower score does not make it less urgent.
 
 ## Automation host: close and tune
@@ -50,7 +45,7 @@ Source `192.168.56.106`, 9 alerts in 15 minutes, score 70.
 Source `192.168.56.30`, 7 SSH alerts from the first rules.
 
 1. **What happened?** 12 SSH connections in about 15 seconds.
-2. **Is it expected?** The address is the lab's automation host, and it did nothing else.
-   In a real job I would confirm that with its owner or the change record.
+2. **Is it expected?** The lab labels this source as an automation host.
+   Confirm the expected activity with the owner or the change record before closing.
 3. **Decision:** false alarm. Exclude this one address from this one rule and record the
    blind spot. Raising the limit for everyone would hide real guessing.
